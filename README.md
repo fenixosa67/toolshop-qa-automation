@@ -17,13 +17,14 @@ UI and API test automation for [Toolshop](https://practicesoftwaretesting.com), 
 | **UI tests** | Playwright + pytest, Page Object Model, stable `data-test` locators, no `sleep` |
 | **UI ↔ API checks** | UI tests take expected data from the API: names, prices and filter results must match |
 | **Known bugs** | kept as `xfail(strict=True)` and linked to the bug report: the run stays green, and the test fails as soon as the bug is fixed |
-| **CI** | GitHub Actions: API and UI jobs in parallel, HTML reports, screenshots and Playwright traces on failure, weekly scheduled run |
+| **CI** | GitHub Actions: API and UI jobs in parallel, HTML reports, screenshots and Playwright traces on failure, weekly scheduled run. The site's Cloudflare bot check blocks browsers on cloud CI runners, so in CI the UI tests detect it and are skipped with that reason; they run locally |
 | **Docs** | [test plan](docs/test-plan.md) · [test cases](docs/test-cases.md) · [bug reports](docs/bug-reports.md) |
 
 ## Found while testing
 
 - **BUG-01 (Major):** an out-of-stock product can be added to the cart, both in the UI and through the API. [Report](docs/bug-reports.md#bug-01-out-of-stock-product-can-be-added-to-the-cart)
 - A suspected bug that turned out not to be one: the cart API returned 404 for an invalid quantity, but only without the `Accept: application/json` header; with it, the API correctly answers 422. [Details](docs/bug-reports.md#note-validation-errors-depend-on-the-accept-header-not-a-bug)
+- CI note: on GitHub Actions every UI test first timed out. I added a check that logs the page title and found that Cloudflare answers cloud runners with a "Just a moment..." bot check instead of the site (the API is not behind Cloudflare, so API tests pass there). UI tests now skip with this reason in CI instead of failing on timeouts.
 - Debugging note: the frontend fetches products with the HTTP `QUERY` method, not `GET`. UI tests wait for that response and then for the grid to re-render, which removed flaky sorting checks.
 
 ## Project structure
