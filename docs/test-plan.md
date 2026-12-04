@@ -36,3 +36,4 @@ Out of scope: checkout and payment, registration, admin panel, localization, per
 ## Risks
 - The demo site is shared and changes over time: tests rely on `data-test` attributes and read test data from the API.
 - The site is not under our control: a weekly scheduled CI run catches changes.
+- The frontend is behind Cloudflare, which shows a bot check to browsers on cloud CI runners. UI tests detect this page and skip with the reason, so in CI only the API suite gives real results; UI tests are run locally.
